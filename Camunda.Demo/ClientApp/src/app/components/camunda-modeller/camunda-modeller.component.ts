@@ -1,8 +1,8 @@
 import { Component, OnInit, ElementRef, Output, ViewChild, Input, EventEmitter, AfterContentInit, OnChanges, OnDestroy, SimpleChanges, } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Modeler, OriginalPropertiesProvider, InjectionNames, OriginalPaletteProvider, PropertiesPanelModule, CamundaProvider, MinimapModule } from "../bpmn-js/bpmn-js";
-import { CustomPropsProvider } from '../props-provider/CustomPropsProvider';
-import { CustomPaletteProvider } from "../props-provider/CustomPaletteProvider";
+import { Modeler, OriginalPropertiesProvider, InjectionNames, OriginalPaletteProvider, PropertiesPanelModule, CamundaProvider, MinimapModule } from "@bol/bpmn-js/bpmn-js";
+import { CustomPropsProvider } from '@bol/props-provider/CustomPropsProvider';
+import { CustomPaletteProvider } from "@bol/props-provider/CustomPaletteProvider";
 import * as CamundaModdleDescriptor from "camunda-bpmn-moddle/resources/camunda.json";
 import CamundaModdleExtension from 'camunda-bpmn-moddle/lib';
 import { catchError } from 'rxjs/operators';
