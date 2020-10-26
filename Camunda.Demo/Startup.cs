@@ -1,3 +1,5 @@
+using Camunda.Demo.Dto;
+using Camunda.Demo.Helpers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpsPolicy;
@@ -5,6 +7,7 @@ using Microsoft.AspNetCore.SpaServices.AngularCli;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 namespace Camunda.Demo
 {
@@ -21,6 +24,7 @@ namespace Camunda.Demo
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddControllersWithViews();
+            services.AddHttpClient<IHttpClientService, BaseHttpClient>();
             // In production, the Angular files will be served from this directory
             services.AddSpaStaticFiles(configuration =>
             {
@@ -57,6 +61,9 @@ namespace Camunda.Demo
                     name: "default",
                     pattern: "{controller}/{action=Index}/{id?}");
             });
+
+            var logger = app.ApplicationServices.GetRequiredService<ILogger<Startup>>();
+            app.ConfigureExceptionHandler(logger);
 
             app.UseSpa(spa =>
             {
