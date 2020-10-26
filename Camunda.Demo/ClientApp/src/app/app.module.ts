@@ -8,6 +8,7 @@ import { NavMenuComponent } from './components/nav-menu/nav-menu.component';
 import { CamundaModellerComponent } from './components/camunda-modeller/camunda-modeller.component';
 import { ProcessDefinitionsOverviewComponent } from './components/process-definitions-overview/process-definitions-overview.component';
 import { SendCamundaMessageComponent } from './components/send-camunda-message/send-camunda-message.component';
+import { ProgressBarService } from './shared/services/progressbar.service';
 
 
 @NgModule({
@@ -26,7 +27,7 @@ import { SendCamundaMessageComponent } from './components/send-camunda-message/s
       { path: '', component: CamundaModellerComponent, pathMatch: 'full' }
     ])
   ],
-  providers: [],
+  providers: [ProgressBarService],
   bootstrap: [AppComponent]
 })
 export class AppModule { }
