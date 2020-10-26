@@ -1,0 +1,11 @@
+<body>
+  <app-nav-menu></app-nav-menu>
+  <div class="diagram-parent">
+    <app-camunda-modeller [url]="diagramUrl" (importDone)="handleImported($event)"></app-camunda-modeller>
+
+    <div class="import-error" *ngIf="importError">
+      <strong>Failed to render diagram: </strong>
+      {{ importError.message }}
+    </div>
+  </div>
+</body>

@@ -1,0 +1,20 @@
+<h1>
+  {{title}}
+</h1>
+
+<div id="buttons">
+  <button (click)="save()">Save</button>
+  <button (click)="createNewDiagram()">New</button>
+  <button (click)="openMiniMap()">Minimap</button>
+
+</div>
+
+<div class="diagram-container">
+  <div #ref id="canvas"></div>
+  <div #properties id="properties"></div>
+</div>
+
+
+
+
+
