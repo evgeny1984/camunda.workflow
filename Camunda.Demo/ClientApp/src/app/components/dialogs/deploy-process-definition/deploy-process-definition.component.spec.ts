@@ -1,21 +1,21 @@
-﻿/// <reference path="../../../../../node_modules/@types/jasmine/index.d.ts" />
+﻿/// <reference path="../../../../../../node_modules/@types/jasmine/index.d.ts" />
 import { TestBed, async, ComponentFixture, ComponentFixtureAutoDetect } from '@angular/core/testing';
 import { BrowserModule, By } from "@angular/platform-browser";
-import { SendCamundaMessageComponent } from './send-camunda-message.component';
+import { DeployProcessDefinitionComponent } from './deploy-process-definition.component';
 
-let component: SendCamundaMessageComponent;
-let fixture: ComponentFixture<SendCamundaMessageComponent>;
+let component: DeployProcessDefinitionComponent;
+let fixture: ComponentFixture<DeployProcessDefinitionComponent>;
 
-describe('SendCamundaMessage component', () => {
+describe('DeployProcessDefinition component', () => {
     beforeEach(async(() => {
         TestBed.configureTestingModule({
-            declarations: [ SendCamundaMessageComponent ],
+            declarations: [ DeployProcessDefinitionComponent ],
             imports: [ BrowserModule ],
             providers: [
                 { provide: ComponentFixtureAutoDetect, useValue: true }
             ]
         });
-        fixture = TestBed.createComponent(SendCamundaMessageComponent);
+        fixture = TestBed.createComponent(DeployProcessDefinitionComponent);
         component = fixture.componentInstance;
     }));
 

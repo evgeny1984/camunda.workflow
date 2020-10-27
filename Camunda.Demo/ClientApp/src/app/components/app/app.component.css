@@ -1,13 +1,9 @@
-.diagram-parent {
-  height: 100%;
-  border: solid 3px #EEE;
-  position: relative;
+.body-content {
+  max-height: 100%;
 }
 
-.import-error {
-  color: red;
-  padding: 20px;
-  position: absolute;
-  top: 0;
-  left: 0;
+.top-container {
+  height: calc(100vh - 2px) !important;
+  display: flex;
+  flex-direction: column;
 }

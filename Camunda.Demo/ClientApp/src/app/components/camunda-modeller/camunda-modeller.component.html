@@ -1,11 +1,26 @@
-<h1>
-  {{title}}
-</h1>
+<!--Actions-->
+<div class="row actions">
+  <dx-button stylingMode="outlined"
+             class="button"
+             text="< BACK"
+             type="success"
+             [width]="120"
+             (onClick)="onBackClicked()">
+  </dx-button>
 
-<div id="buttons">
-  <button (click)="save()">Save</button>
-  <button (click)="createNewDiagram()">New</button>
-  <button (click)="openMiniMap()">Minimap</button>
+  <dx-button [text]="deployButtonText"
+             class="button"
+             type="success"
+             [width]="120"
+             (onClick)="onDeployedClicked()">
+  </dx-button>
+
+  <dx-button text="INITIATE"
+             class="button"
+             type="success"
+             [width]="120"
+             (onClick)="onInitiateClicked()">
+  </dx-button>
 
 </div>
 

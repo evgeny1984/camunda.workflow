@@ -1,14 +1,18 @@
-import { Component, OnInit, ElementRef, Output, ViewChild, Input, EventEmitter, AfterContentInit, OnChanges, OnDestroy, SimpleChanges, } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Modeler, OriginalPropertiesProvider, InjectionNames, OriginalPaletteProvider, PropertiesPanelModule, CamundaProvider, MinimapModule } from "@bol/bpmn-js/bpmn-js";
-import { CustomPropsProvider } from '@bol/props-provider/CustomPropsProvider';
-import { CustomPaletteProvider } from "@bol/props-provider/CustomPaletteProvider";
-import * as CamundaModdleDescriptor from "camunda-bpmn-moddle/resources/camunda.json";
+import { AfterContentInit, Component, ElementRef, EventEmitter, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { CamundaProvider, MinimapModule, Modeler, PropertiesPanelModule } from "@bol/bpmn-js/bpmn-js";
+import * as BpmnJS from 'bpmn-js/dist/bpmn-modeler.production.min.js';
 import CamundaModdleExtension from 'camunda-bpmn-moddle/lib';
+import * as CamundaModdleDescriptor from "camunda-bpmn-moddle/resources/camunda.json";
+import { throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { importDiagram } from './rx';
-import { throwError } from 'rxjs';
-import * as BpmnJS from 'bpmn-js/dist/bpmn-modeler.production.min.js';
+import { CamundaService } from '@shared/services/camunda.service';
+import { ProgressBarService } from '@shared/services/progressbar.service';
+import { async } from 'rxjs/internal/scheduler/async';
+import { Location } from '@angular/common';
+import { ProcessDefinitionDeployment } from '../../models/pd-deployment';
 
 @Component({
   selector: 'app-camunda-modeller',
@@ -16,18 +20,25 @@ import * as BpmnJS from 'bpmn-js/dist/bpmn-modeler.production.min.js';
   styleUrls: ['./camunda-modeller.component.scss']
 })
 
-export class CamundaModellerComponent implements AfterContentInit, OnChanges, OnDestroy {
+export class CamundaModellerComponent implements AfterContentInit, OnDestroy, OnInit {
   title = 'Angular/BPMN';
   // instantiate BpmnJS with component
   private modeler: BpmnJS;
-  
+  private selectedProcessId: string;
+  private diagramXml: string;
+  public deployButtonText: string = "DEPLOY";
+
   // retrieve DOM element reference
   @ViewChild('ref', { static: true }) private el: ElementRef;
   @ViewChild('properties', { static: true }) private properties: ElementRef;
   @Output() private importDone: EventEmitter<any> = new EventEmitter();
-  @Input() private url: string;
 
-  constructor(private http: HttpClient) {
+  constructor(
+    private http: HttpClient,
+    private route: ActivatedRoute,
+    private progressbarService: ProgressBarService,
+    private camundaService: CamundaService,
+    private location: Location) {
 
     this.modeler = new Modeler({
       keyboard: {
@@ -43,6 +54,11 @@ export class CamundaModellerComponent implements AfterContentInit, OnChanges, On
       moddleExtensions: {
         camunda: CamundaModdleDescriptor
       }
+
+    });
+
+    this.route.queryParams.subscribe(params => {
+      this.selectedProcessId = params["selectedProcessId"];
     });
 
     this.modeler.on('import.done', ({ error }) => {
@@ -50,6 +66,31 @@ export class CamundaModellerComponent implements AfterContentInit, OnChanges, On
         this.modeler.get('canvas').zoom('fit-viewport');
       }
     });
+  }
+
+  ngOnInit(): void {
+    // Load selected bpmn
+    if (this.selectedProcessId) {
+      // Send the id to the component get the diagram
+      this.camundaService.getProcessDefinitionDiagram(this.selectedProcessId).subscribe(
+        async (result) => {
+          if ( result) {
+            this.diagramXml = result.bpmn20Xml;
+            await this.modeler.importXML(this.diagramXml);
+            this.deployButtonText = "UPDATE";
+            console.log(result);
+          }
+        },
+        err => {
+          this.progressbarService.hide();
+        }
+      );
+    }
+    else {
+      this.deployButtonText = "DEPLOY";
+      // Create new diagram
+      this.createNewDiagram();
+    }
   }
 
   ngAfterContentInit(): void {
@@ -61,16 +102,35 @@ export class CamundaModellerComponent implements AfterContentInit, OnChanges, On
     propertiesPanel.attachTo(this.properties.nativeElement);
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    // re-import whenever the url changes
-    if (changes.url) {
-      this.loadUrl(changes.url.currentValue);
-    }
-  }
-
   ngOnDestroy(): void {
     // destroy BpmnJS instance
     this.modeler.destroy();
+  }
+
+  onBackClicked() {
+    this.location.back();
+  }
+
+  onInitiateClicked() {
+
+  }
+
+  async onDeployedClicked() {
+    let processDeployment: ProcessDefinitionDeployment = new ProcessDefinitionDeployment();
+    processDeployment.duplicateFiltering = true;
+
+    // Save diagram
+    const result = await this.modeler.saveXML();
+    let registry = this.modeler.get('elementRegistry');
+    let allElements = registry.getAll();
+    let root = allElements[0].id;
+
+    processDeployment.name = root;
+    processDeployment.bpmn20Xml = result.xml;
+    await this.camundaService.createProcessDefinition(processDeployment).subscribe(
+      async (result) => {
+        console.log(result);
+      });
   }
 
   /**
@@ -95,34 +155,18 @@ export class CamundaModellerComponent implements AfterContentInit, OnChanges, On
     }
   }
 
-  load(): void {
-    const url = 'https://cdn.staticaly.com/gh/bpmn-io/bpmn-js-examples/dfceecba/starter/diagram.bpmn';
-    this.http.get(url, { responseType: 'text' }).pipe(
-      catchError(err => throwError(err)),
-      importDiagram(this.modeler)
-    ).subscribe(
-      (warnings) => {
-        this.importDone.emit({
-          type: 'success',
-          warnings
-        });
-      },
-      (err) => {
-        this.importDone.emit({
-          type: 'error',
-          error: err
-        });
-      }
-    )
-  }
-
-  async save() {
+  async saveBpmn() {
     try {
       const result = await this.modeler.saveXML();
-      const { xml } = result;
+
+      let registry = this.modeler.get('elementRegistry');
+
+      const xml = result.xml;
       console.log(xml);
+      return xml;
     } catch (err) {
       console.log(err);
+      return "";
     }
   }
 

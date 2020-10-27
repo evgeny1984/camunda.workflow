@@ -2,14 +2,19 @@ import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
-import { RouterModule } from '@angular/router';
+import { RouterModule, PreloadAllModules, Routes } from '@angular/router';
 import { AppComponent } from './components/app/app.component';
 import { NavMenuComponent } from './components/nav-menu/nav-menu.component';
 import { CamundaModellerComponent } from './components/camunda-modeller/camunda-modeller.component';
 import { ProcessDefinitionsOverviewComponent } from './components/process-definitions-overview/process-definitions-overview.component';
-import { SendCamundaMessageComponent } from './components/send-camunda-message/send-camunda-message.component';
+import { SendCamundaMessageComponent } from './components/dialogs/send-camunda-message/send-camunda-message.component';
 import { ProgressBarService } from './shared/services/progressbar.service';
+import { SharedModule } from './shared/modules/shared.module';
 
+const routes: Routes = [
+  { path: '', component: ProcessDefinitionsOverviewComponent, pathMatch: 'full' },
+  { path: 'modeler', component: CamundaModellerComponent, pathMatch: 'full' }
+];
 
 @NgModule({
   declarations: [
@@ -23,11 +28,15 @@ import { ProgressBarService } from './shared/services/progressbar.service';
     BrowserModule.withServerTransition({ appId: 'ng-cli-universal' }),
     HttpClientModule,
     FormsModule,
-    RouterModule.forRoot([
-      { path: '', component: CamundaModellerComponent, pathMatch: 'full' }
-    ])
+    SharedModule,
+    RouterModule.forRoot(routes,
+    {
+      enableTracing: true,
+      preloadingStrategy: PreloadAllModules
+    })
   ],
   providers: [ProgressBarService],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
+  exports: [RouterModule]
 })
 export class AppModule { }

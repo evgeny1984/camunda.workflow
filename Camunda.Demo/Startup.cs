@@ -8,6 +8,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 
 namespace Camunda.Demo
 {
@@ -25,6 +26,13 @@ namespace Camunda.Demo
         {
             services.AddControllersWithViews();
             services.AddHttpClient<IHttpClientService, BaseHttpClient>();
+
+
+            services.AddMvc(option => option.EnableEndpointRouting = false).AddNewtonsoftJson(options =>
+            {
+                options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
+            });
+
             // In production, the Angular files will be served from this directory
             services.AddSpaStaticFiles(configuration =>
             {

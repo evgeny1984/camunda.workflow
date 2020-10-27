@@ -22,7 +22,7 @@
       "@bol/*": [ "app/bol/*" ],
       "@shared/*": [ "app/shared/*" ],
       "@services/*": [ "app/shared/services/*" ],
-      "@models/*": [ "app/models/*" ],
+      "@models/*": [ "app/models/*" ]
     },
     "resolveJsonModule": true
   }

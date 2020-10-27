@@ -1,13 +1,17 @@
-﻿using Camunda.Demo.Dto;
+﻿using Camunda.Api.Client;
+using Camunda.Api.Client.Deployment;
+using Camunda.Api.Client.ProcessDefinition;
+using Camunda.Demo.Dto;
 using Camunda.Demo.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Camunda.Demo.Controllers
 {
-    [Produces("application/json")]
     [Route("api/[controller]")]
     [ApiController]
     public class CamundaEngineController : Controller
@@ -15,24 +19,25 @@ namespace Camunda.Demo.Controllers
         private readonly ILogger _logger;
         private readonly string _StandardURLParameters = "";
         private IHttpClientService _baseHttpClient;
+        private readonly CamundaClient _CamundaClient;
 
         public CamundaEngineController(IHttpClientService baseHttpClient, ILogger<CamundaEngineController> logger)
         {
             _baseHttpClient = baseHttpClient;
             _logger = logger;
+            _StandardURLParameters = "https://www.camunda.pointoutng.net/engine-rest/";
+            _CamundaClient = CamundaClient.Create(_StandardURLParameters);
         }
 
         [HttpGet]
-        public async Task<IEnumerable<ProcessDefinition>> GetProcessDefinitions()
+        public async Task<IEnumerable<ProcessDefinitionInfo>> GetProcessDefinitions()
         {
-            // Build url
-            string queryString = $"{_StandardURLParameters}/orders/companies";
-            var result = await _baseHttpClient.Get<List<ProcessDefinition>>(queryString);
+            var result = await _CamundaClient.ProcessDefinitions.Query().List();
 
             return result;
         }
 
-        // GET api/<CamundaEngineController>/5
+        // GET api/CamundaEngine/5
         [HttpGet("{id}")]
         public async Task<IActionResult> GetProcessDefinition([FromRoute] string id)
         {
@@ -40,18 +45,50 @@ namespace Camunda.Demo.Controllers
             {
                 return BadRequest(ModelState);
             }
+            var result = await _CamundaClient.ProcessDefinitions[id].Get();
 
-            // Build url
-            string queryString = $"{_StandardURLParameters}/orders/companies/{id}";
-            var processDefinition = await _baseHttpClient.Get<ProcessDefinition>(queryString);
+            return Ok(result);
+        }
 
-            return Ok(processDefinition);
+        [HttpGet("{id}/xml")]
+        public async Task<IActionResult> GetProcessDiagram([FromRoute] string id)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var diagram = await _CamundaClient.ProcessDefinitions[id].GetXml();
+
+            return Ok(diagram);
         }
 
         // TODO POST api/<CamundaEngineController>
         [HttpPost]
-        public void PostProcessDefinition([FromBody] string value)
+        public async Task<IActionResult> PostProcessDefinition([FromBody] ProcessDeployment deployment)
         {
+            if(string.IsNullOrEmpty(deployment.Bpmn20Xml))
+                return BadRequest(ModelState);
+
+            // Get steam from string for the request
+            var stream = UtilFunctions.GetStreamFromText(deployment.Bpmn20Xml);
+
+            try
+            {
+                await _CamundaClient.Deployments.Create(
+                    deployment.Name,
+                    true,
+                    true,
+                    null,
+                    null,
+                    new ResourceDataContent(stream, $"{deployment.Name}.bpmn"));
+            }
+            catch (Exception e)
+            {
+                throw new ApplicationException("Failed to deploy process definition", e);
+            }
+
+            return NoContent();
         }
 
         // PUT api/<CamundaEngineController>/5
@@ -68,7 +105,7 @@ namespace Camunda.Demo.Controllers
                 return BadRequest();
             }
 
-            string queryString = $"{_StandardURLParameters}/orders/companies/{id}";
+            string queryString = $"{_StandardURLParameters}/{id}";
             await _baseHttpClient.Put<ProcessDefinition>(queryString, processDefinition);
 
             return NoContent();
@@ -82,9 +119,7 @@ namespace Camunda.Demo.Controllers
             {
                 return BadRequest(ModelState);
             }
-            // Build url
-            string queryString = $"{_StandardURLParameters}/orders/companies/{id}";
-            await _baseHttpClient.Delete(queryString);
+            await _CamundaClient.ProcessDefinitions[id].Delete(true, true, true);
 
             return Ok($"Process definition with ID: {id} was deleted successfuly.");
         }

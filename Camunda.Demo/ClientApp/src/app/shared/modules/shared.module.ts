@@ -1,31 +1,31 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { DxButtonModule, DxPopupModule, DxRangeSelectorModule, DxLoadPanelModule } from 'devextreme-angular';
-import { AlertModule } from 'ngx-bootstrap/alert';
 import { MessageBoxComponent } from '@shared/components/messagebox/messagebox.component';
 import { ProgressBarComponent } from '@shared/components/progressbar/progressbar.component';
+import { AlertModule } from 'ngx-bootstrap/alert';
+import { DevExtremeModule } from './devextreme.module';
+import { CamundaService } from '../services/camunda.service';
 
 @NgModule({
-    imports: [
-        CommonModule,
-        RouterModule,
-        AlertModule.forRoot(),
-        DxPopupModule,
-        DxButtonModule,
-        DxLoadPanelModule,
-        DxRangeSelectorModule
-    ],
-    exports: [
-        MessageBoxComponent,
-        ProgressBarComponent
-    ],
-    declarations: [
-        ProgressBarComponent,
-        MessageBoxComponent
-    ],
-    providers: [
-    ]
+  imports: [
+    CommonModule,
+    RouterModule,
+    AlertModule.forRoot(),
+    DevExtremeModule
+  ],
+  exports: [
+    MessageBoxComponent,
+    ProgressBarComponent,
+    DevExtremeModule
+  ],
+  declarations: [
+    ProgressBarComponent,
+    MessageBoxComponent
+  ],
+  providers: [
+    CamundaService
+  ]
 })
 export class SharedModule {
 

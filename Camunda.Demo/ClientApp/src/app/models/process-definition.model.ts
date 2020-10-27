@@ -1,4 +1,4 @@
-export class ProcessDeinition {
+export class ProcessDefinition {
   public id: string;
   public key: string;
   public category: string;

@@ -2,8 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { ServiceBase } from '@shared/services/base.service';
 import { Observable } from 'rxjs/internal/Observable';
-import { ProcessDeinition } from '@models/process-definition.model';
-import { ProcessDefinitionMessage } from '../../models/pd-message.model';
+import { ProcessDefinition } from '@models/process-definition.model';
+import { ProcessDefinitionMessage } from '@models/pd-message.model';
+import { ProcessDefinitionBpmn } from '@models/pd-bpmn';
+import { ProcessDefinitionDeployment } from '@models/pd-deployment';
 
 @Injectable()
 export class CamundaService extends ServiceBase {
@@ -11,28 +13,32 @@ export class CamundaService extends ServiceBase {
     super(http, baseUrl);
   }
 
-  getAllProcessDefinitions(): Observable<Array<ProcessDeinition>> {
-    return this.fetchData<Array<ProcessDeinition>>('api/companies');
+  getAllProcessDefinitions(): Observable<Array<ProcessDefinition>> {
+    return this.fetchData<Array<ProcessDefinition>>('api/camundaengine');
   }
 
-  getProcessDefinitionById(id: number): Observable<ProcessDeinition> {
-    return this.fetchData<ProcessDeinition>(`api/companies/${id}`);
+  getProcessDefinitionById(id: string): Observable<ProcessDefinition> {
+    return this.fetchData<ProcessDefinition>(`api/camundaengine/${id}`);
   }
 
-  createProcessDefinition(processDefinition: ProcessDeinition) {
-    return this.post('api/companies', processDefinition);
+  getProcessDefinitionDiagram(id: string): Observable<ProcessDefinitionBpmn> {
+    return this.fetchData<ProcessDefinitionBpmn>(`api/camundaengine/${id}/xml`);
   }
 
-  updateProcessDefinition(processDefinition: ProcessDeinition) {
-    return this.put('api/companies', processDefinition);
+  createProcessDefinition(deployment: ProcessDefinitionDeployment) {
+    return this.post('api/camundaengine', deployment);
+  }
+
+  updateProcessDefinition(processDefinition: ProcessDefinition) {
+    return this.put('api/camundaengine', processDefinition);
   }
 
   deleteProcessDefinition(processDefinitionId: string) {
-    return this.delete(`api/companies/${processDefinitionId}`);
+    return this.delete(`api/camundaengine/${processDefinitionId}`);
   }
 
   sendIncomingMessage(message: ProcessDefinitionMessage) {
-    return this.put(`api/companies/${message.messageName}`, message);
+    return this.put(`api/camundaengine/${message.messageName}`, message);
   }
 
 }
