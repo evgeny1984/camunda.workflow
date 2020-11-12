@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { AfterContentInit, Component, ElementRef, EventEmitter, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { CamundaProvider, MinimapModule, Modeler, PropertiesPanelModule } from "@bol/bpmn-js/bpmn-js";
+import { CamundaPropertiesProvider, ElementTemplates, InjectionNames, MinimapModule, Modeler, OriginalPaletteProvider, OriginalPropertiesProvider, PropertiesPanelModule } from "@bol/bpmn-js/bpmn-js";
 import * as BpmnJS from 'bpmn-js/dist/bpmn-modeler.production.min.js';
 import CamundaModdleExtension from 'camunda-bpmn-moddle/lib';
 import * as CamundaModdleDescriptor from "camunda-bpmn-moddle/resources/camunda.json";
@@ -13,6 +13,9 @@ import { ProgressBarService } from '@shared/services/progressbar.service';
 import { async } from 'rxjs/internal/scheduler/async';
 import { Location } from '@angular/common';
 import { ProcessDefinitionDeployment } from '../../models/pd-deployment';
+import { CustomPropsProvider } from '../../bol/props-provider/CustomPropsProvider';
+import { CustomPaletteProvider } from '../../bol/props-provider/CustomPaletteProvider';
+import notify from 'devextreme/ui/notify';
 
 @Component({
   selector: 'app-camunda-modeller',
@@ -26,6 +29,7 @@ export class CamundaModellerComponent implements AfterContentInit, OnDestroy, On
   private modeler: BpmnJS;
   private selectedProcessId: string;
   private diagramXml: string;
+  private selectedProcessDiagram: string;
   public deployButtonText: string = "DEPLOY";
 
   // retrieve DOM element reference
@@ -45,10 +49,12 @@ export class CamundaModellerComponent implements AfterContentInit, OnDestroy, On
         bindTo: document
       },
       additionalModules: [
-        MinimapModule,
         PropertiesPanelModule,
-        CamundaProvider,
-        CamundaModdleExtension,
+        { [InjectionNames.elementTemplates]: ['type', ElementTemplates.elementTemplates[1]] },
+        // Re-use original bpmn-properties-module, see CustomPropsProvider
+        { [InjectionNames.propertiesProvider]: ['type', CamundaPropertiesProvider.propertiesProvider[1]] },
+        // Re-use original palette, see CustomPaletteProvider
+        { [InjectionNames.originalPaletteProvider]: ['type', OriginalPaletteProvider] }
       ],
       // make camunda prefix known for import, editing and export
       moddleExtensions: {
@@ -59,6 +65,7 @@ export class CamundaModellerComponent implements AfterContentInit, OnDestroy, On
 
     this.route.queryParams.subscribe(params => {
       this.selectedProcessId = params["selectedProcessId"];
+      this.selectedProcessDiagram = params["selectedProcessDiagram"];
     });
 
     this.modeler.on('import.done', ({ error }) => {
@@ -68,16 +75,14 @@ export class CamundaModellerComponent implements AfterContentInit, OnDestroy, On
     });
   }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     // Load selected bpmn
     if (this.selectedProcessId) {
       // Send the id to the component get the diagram
       this.camundaService.getProcessDefinitionDiagram(this.selectedProcessId).subscribe(
         async (result) => {
-          if ( result) {
-            this.diagramXml = result.bpmn20Xml;
-            await this.modeler.importXML(this.diagramXml);
-            this.deployButtonText = "UPDATE";
+          if (result) {
+            await this.loadDiagram(result.bpmn20Xml, false);
             console.log(result);
           }
         },
@@ -85,12 +90,23 @@ export class CamundaModellerComponent implements AfterContentInit, OnDestroy, On
           this.progressbarService.hide();
         }
       );
+    } else if (this.selectedProcessDiagram) {
+      await this.loadDiagram(this.selectedProcessDiagram, true);
     }
     else {
       this.deployButtonText = "DEPLOY";
       // Create new diagram
       this.createNewDiagram();
     }
+  }
+
+  private async loadDiagram(diagramXml: string, openedFile: boolean) {
+    this.diagramXml = diagramXml;
+    await this.modeler.importXML(this.diagramXml);
+    if (openedFile)
+      this.deployButtonText = "DEPLOY";
+    else
+      this.deployButtonText = "UPDATE";
   }
 
   ngAfterContentInit(): void {
@@ -129,6 +145,7 @@ export class CamundaModellerComponent implements AfterContentInit, OnDestroy, On
     processDeployment.bpmn20Xml = result.xml;
     await this.camundaService.createProcessDefinition(processDeployment).subscribe(
       async (result) => {
+        notify("Process definition was successfuly deployed", "success", 600);
         console.log(result);
       });
   }

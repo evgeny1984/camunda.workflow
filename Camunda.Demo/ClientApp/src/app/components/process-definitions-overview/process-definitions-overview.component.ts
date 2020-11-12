@@ -1,9 +1,14 @@
-import { Component, OnInit, ChangeDetectorRef, HostListener, ViewChild } from '@angular/core';
-import { ProgressBarService } from '@shared/services/progressbar.service';
-import { CamundaService } from '@shared/services/camunda.service';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { NavigationExtras, Router } from '@angular/router';
+import { DialogResult } from '@bol/dialog-result.enum';
+import { ProcessDefinitionMessage } from '@models/pd-message.model';
 import { ProcessDefinition } from '@models/process-definition.model';
+import { CamundaService } from '@shared/services/camunda.service';
+import { ProgressBarService } from '@shared/services/progressbar.service';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { Router, NavigationExtras } from '@angular/router';
+import dxButton from 'devextreme/ui/button';
+import notify from 'devextreme/ui/notify';
+import { SendCamundaMessageComponent } from '../dialogs/send-camunda-message/send-camunda-message.component';
 
 @Component({
   selector: 'app-process-definitions-overview',
@@ -14,7 +19,11 @@ export class ProcessDefinitionsOverviewComponent implements OnInit {
   public processDefinitions: Array<ProcessDefinition>;
   public selectedProcessDefinition: ProcessDefinition;
   public gridHeight: number = 560;
+  public messageEnabled: boolean = false;
+  public btnExportInstance: dxButton;
   @ViewChild('processDefinitionsGrid', { static: true }) dataGrid: DxDataGridComponent;
+  @ViewChild(SendCamundaMessageComponent, { static: false }) private sendCamundaMessageDialog: SendCamundaMessageComponent;
+  @ViewChild('fileInput', { static: true }) fileInput: ElementRef;
 
   constructor(
     private progressbarService: ProgressBarService,
@@ -22,6 +31,9 @@ export class ProcessDefinitionsOverviewComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private router: Router) {
     this.processDefinitions = new Array<ProcessDefinition>();
+
+    // Bind all callbacks
+    this.messageSentCallback = this.messageSentCallback.bind(this);
   }
 
   ngOnInit(): void {
@@ -78,8 +90,12 @@ export class ProcessDefinitionsOverviewComponent implements OnInit {
       widget: "dxButton",
       options: {
         icon: "message",
-        onClick: this.refreshProcesses.bind(this),
-        hint: 'Send message'
+        disabled: !this.messageEnabled,
+        onClick: this.sendMessage.bind(this),
+        hint: 'Send message',
+        onInitialized: (args: any) => {
+          this.btnExportInstance = args.component;
+        },
       },
       location: "after"
     });
@@ -93,6 +109,17 @@ export class ProcessDefinitionsOverviewComponent implements OnInit {
       },
       location: "after"
     });
+
+    toolbarItems.push({
+      widget: "dxButton",
+      options: {
+        icon: "folder",
+        onClick: this.openExistingProcess.bind(this),
+        hint: 'Existing process'
+      },
+      location: "after"
+    });
+
     toolbarItems.push({
       widget: "dxButton",
       options: {
@@ -106,7 +133,31 @@ export class ProcessDefinitionsOverviewComponent implements OnInit {
 
   public createNewProcess() {
     // Navigate to the diagram page and create a new process diagram
-      this.router.navigate(['/modeler']);
+    this.router.navigate(['/modeler']);
+  }
+
+  public openExistingProcess() {
+    // Open dialog to select the diagram bpmn
+    this.fileInput.nativeElement.click()
+  }
+
+  onFileSelected(event) {
+    let file = event.target.files[0];
+
+    let fileReader = new FileReader();
+    fileReader.onload = (e) => {
+      // Navigate to modeler to open new diagram
+      if (fileReader.result) {
+        let navigationExtras: NavigationExtras = {
+          queryParams: {
+            "selectedProcessDiagram": fileReader.result
+          }
+        };
+        this.router.navigate(['/modeler'], navigationExtras);
+      }
+      console.log(fileReader.result);
+    }
+    fileReader.readAsText(file);
   }
 
   public deleteSelectedProcess() {
@@ -124,11 +175,18 @@ export class ProcessDefinitionsOverviewComponent implements OnInit {
   }
 
   public sendMessage() {
+    this.sendCamundaMessageDialog.showDialog();
   }
 
   onSelectProcess(event) {
     if (event) {
       this.selectedProcessDefinition = event.data;
+      this.messageEnabled = true;
+      if (this.btnExportInstance) {
+        this.btnExportInstance.option({
+          disabled: false
+        });
+      }
     }
   }
 
@@ -143,7 +201,21 @@ export class ProcessDefinitionsOverviewComponent implements OnInit {
         };
         this.router.navigate(['/modeler'], navigationExtras);
       }
-   
+
     }
   }
+
+  public messageSentCallback(result: DialogResult, message: ProcessDefinitionMessage) {
+
+    if (result === DialogResult.OK && message) {
+      // Send the message to camunda engine
+      this.camundaService.sendCorrelationMessage(message).subscribe(
+        (result) => {
+          notify("Message was successfuly sent", "success", 600);
+        });
+
+    };
+
+  }
+
 }

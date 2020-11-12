@@ -1,3 +1,5 @@
+<h1>Process Definitions</h1>
+
 <dx-data-grid id="processDefinitionsGrid"
               #processDefinitionsGrid
               [height]="gridHeight"
@@ -21,3 +23,12 @@
   <dxi-column dataField="resource" caption="Resource"></dxi-column>
 
 </dx-data-grid>
+
+<app-send-camunda-message [callback]="messageSentCallback"
+                   [selectedProcessDefinition]="selectedProcessDefinition"></app-send-camunda-message>
+
+<input type="file"
+       #fileInput
+       id="file-input"
+       accept=".bpmn"
+       (change)="onFileSelected($event)"/>

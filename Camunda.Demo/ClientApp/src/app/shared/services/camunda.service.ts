@@ -14,31 +14,35 @@ export class CamundaService extends ServiceBase {
   }
 
   getAllProcessDefinitions(): Observable<Array<ProcessDefinition>> {
-    return this.fetchData<Array<ProcessDefinition>>('api/camundaengine');
+    return this.fetchData<Array<ProcessDefinition>>('api/processdefinition');
   }
 
   getProcessDefinitionById(id: string): Observable<ProcessDefinition> {
-    return this.fetchData<ProcessDefinition>(`api/camundaengine/${id}`);
+    return this.fetchData<ProcessDefinition>(`api/processdefinition/${id}`);
   }
 
   getProcessDefinitionDiagram(id: string): Observable<ProcessDefinitionBpmn> {
-    return this.fetchData<ProcessDefinitionBpmn>(`api/camundaengine/${id}/xml`);
+    return this.fetchData<ProcessDefinitionBpmn>(`api/processdefinition/${id}/xml`);
   }
 
   createProcessDefinition(deployment: ProcessDefinitionDeployment) {
-    return this.post('api/camundaengine', deployment);
+    return this.post('api/processdefinition', deployment);
   }
 
   updateProcessDefinition(processDefinition: ProcessDefinition) {
-    return this.put('api/camundaengine', processDefinition);
+    return this.put('api/processdefinition', processDefinition);
   }
 
   deleteProcessDefinition(processDefinitionId: string) {
-    return this.delete(`api/camundaengine/${processDefinitionId}`);
+    return this.delete(`api/processdefinition/${processDefinitionId}`);
   }
 
-  sendIncomingMessage(message: ProcessDefinitionMessage) {
-    return this.put(`api/camundaengine/${message.messageName}`, message);
+  sendCorrelationMessage(message: ProcessDefinitionMessage) {
+    return this.post(`api/message`, message);
+  }
+
+  throwSignal(signalName: string) {
+    return this.fetchData(`api/message/${signalName}`);
   }
 
 }

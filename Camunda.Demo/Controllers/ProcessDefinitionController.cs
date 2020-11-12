@@ -14,14 +14,14 @@ namespace Camunda.Demo.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class CamundaEngineController : Controller
+    public class ProcessDefinitionController : Controller
     {
         private readonly ILogger _logger;
         private readonly string _StandardURLParameters = "";
         private IHttpClientService _baseHttpClient;
         private readonly CamundaClient _CamundaClient;
 
-        public CamundaEngineController(IHttpClientService baseHttpClient, ILogger<CamundaEngineController> logger)
+        public ProcessDefinitionController(IHttpClientService baseHttpClient, ILogger<ProcessDefinitionController> logger)
         {
             _baseHttpClient = baseHttpClient;
             _logger = logger;
@@ -67,28 +67,28 @@ namespace Camunda.Demo.Controllers
         [HttpPost]
         public async Task<IActionResult> PostProcessDefinition([FromBody] ProcessDeployment deployment)
         {
-            if(string.IsNullOrEmpty(deployment.Bpmn20Xml))
+            if (string.IsNullOrEmpty(deployment.Bpmn20Xml))
                 return BadRequest(ModelState);
 
             // Get steam from string for the request
             var stream = UtilFunctions.GetStreamFromText(deployment.Bpmn20Xml);
-
+            DeploymentInfo deploymentInfo;
             try
             {
-                await _CamundaClient.Deployments.Create(
-                    deployment.Name,
-                    true,
-                    true,
-                    null,
-                    null,
-                    new ResourceDataContent(stream, $"{deployment.Name}.bpmn"));
+                deploymentInfo = await _CamundaClient.Deployments.Create(
+                     deployment.Name,
+                     true,
+                     true,
+                     null,
+                     null,
+                     new ResourceDataContent(stream, $"{deployment.Name}.bpmn"));
             }
             catch (Exception e)
             {
                 throw new ApplicationException("Failed to deploy process definition", e);
             }
 
-            return NoContent();
+            return Ok(deploymentInfo);
         }
 
         // PUT api/<CamundaEngineController>/5

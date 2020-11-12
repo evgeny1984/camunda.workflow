@@ -1,0 +1,92 @@
+﻿using Camunda.Api.Client;
+using Camunda.Api.Client.Deployment;
+using Camunda.Api.Client.Message;
+using Camunda.Api.Client.ProcessDefinition;
+using Camunda.Api.Client.Signal;
+using Camunda.Demo.Dto;
+using Camunda.Demo.Helpers;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Camunda.Demo.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class MessageController : Controller
+    {
+        private readonly ILogger _logger;
+        private readonly string _StandardURLParameters = "";
+        private IHttpClientService _baseHttpClient;
+        private readonly CamundaClient _CamundaClient;
+
+        public MessageController(IHttpClientService baseHttpClient, ILogger<ProcessDefinitionController> logger)
+        {
+            _baseHttpClient = baseHttpClient;
+            _logger = logger;
+            _StandardURLParameters = "https://www.camunda.pointoutng.net/engine-rest/";
+            _CamundaClient = CamundaClient.Create(_StandardURLParameters);
+        }
+
+        // TODO POST api/<CamundaEngineController>
+        [HttpPost]
+        public async Task<IActionResult> CorrelateMessage([FromBody] CamundaMessage message)
+        {
+            if (message == null)
+                return BadRequest(ModelState);
+
+            Dictionary<string, VariableValue> variables = null;
+            if (message.Data != null)
+            {
+                variables = new Dictionary<string, VariableValue>();
+                variables.Add(message.Data.Name, VariableValue.FromObject(message.Data.Value));
+            }
+
+            CorrelationMessage msg = new CorrelationMessage()
+            {
+                ResultEnabled = true,
+                MessageName = message.MessageName,
+                BusinessKey = message.BusinessKey,
+                ProcessVariables = variables
+            };
+
+            try
+            {
+                await _CamundaClient.Messages.DeliverMessage(msg);
+            }
+            catch (Exception ex)
+            {
+                throw new ApplicationException("Failed to send a message", ex);
+            }
+
+            return NoContent();
+        }
+
+        [HttpPost("signalName")]
+        public async Task<IActionResult> ThrowSignal([FromRoute] string signalName)
+        {
+            if (string.IsNullOrEmpty(signalName))
+                return BadRequest(ModelState);
+
+            Signal signal = new Signal()
+            {
+                Name = signalName
+            };
+
+            try
+            {
+                await _CamundaClient.Signals.ThrowSignal(signal);
+            }
+            catch (Exception ex)
+            {
+                throw new ApplicationException("Failed to throw a signal", ex);
+            }
+
+            return NoContent();
+        }
+
+    }
+}

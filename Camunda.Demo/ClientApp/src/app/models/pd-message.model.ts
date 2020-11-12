@@ -1,3 +1,5 @@
+import { VariableData } from "./variable-data.model";
+
 export class ProcessDefinitionMessage {
   public messageName: string;
   public businessKey: string;
@@ -5,6 +7,7 @@ export class ProcessDefinitionMessage {
   public withoutTenantId: Boolean;
   public processInstanceId: string;
   public resultEnabled: Boolean;
+  public data: VariableData;
 
   constructor() { }
 
