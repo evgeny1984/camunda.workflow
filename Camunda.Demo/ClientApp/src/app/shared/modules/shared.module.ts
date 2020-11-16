@@ -6,6 +6,7 @@ import { ProgressBarComponent } from '@shared/components/progressbar/progressbar
 import { AlertModule } from 'ngx-bootstrap/alert';
 import { DevExtremeModule } from './devextreme.module';
 import { CamundaService } from '../services/camunda.service';
+import { ProcessInstanceStatePipe } from '../../pipes/process-instance-state.pipe';
 
 @NgModule({
   imports: [

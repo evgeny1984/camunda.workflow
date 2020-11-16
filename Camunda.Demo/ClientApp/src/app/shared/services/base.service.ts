@@ -1,6 +1,6 @@
 import { throwError as observableThrowError, Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { retry, catchError } from 'rxjs/operators';
+import { retry, catchError, share } from 'rxjs/operators';
 
 export class ServiceBase {
 
@@ -37,10 +37,10 @@ export class ServiceBase {
       );
   }
 
-  delete(relativeUrl: string): Observable<void> {
+  delete(relativeUrl: string): Observable<string> {
     const requestUrl = this.baseUrl + relativeUrl;
     console.log(`http.delete(${requestUrl}`);
-    return this.http.delete(requestUrl)
+    return this.http.delete(requestUrl, { headers: this.headers() })
       .pipe(
         retry(3),
         catchError(this.errorHandler)

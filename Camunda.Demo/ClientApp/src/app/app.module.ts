@@ -11,10 +11,13 @@ import { SendCamundaMessageComponent } from './components/dialogs/send-camunda-m
 import { ProgressBarService } from './shared/services/progressbar.service';
 import { SharedModule } from './shared/modules/shared.module';
 import { DeployProcessDefinitionComponent } from './components/dialogs/deploy-process-definition/deploy-process-definition.component';
+import { ProcessInstanceStatePipe } from './pipes/process-instance-state.pipe';
+import { ProcessInstanceHistoryComponent } from './components/process-instance-history/process-instance-history.component';
 
 const routes: Routes = [
   { path: '', component: ProcessDefinitionsOverviewComponent, pathMatch: 'full' },
-  { path: 'modeler', component: CamundaModellerComponent, pathMatch: 'full' }
+  { path: 'modeler', component: CamundaModellerComponent, pathMatch: 'full' },
+  { path: 'history', component: ProcessInstanceHistoryComponent, pathMatch: 'full' },
 ];
 
 @NgModule({
@@ -24,7 +27,9 @@ const routes: Routes = [
     CamundaModellerComponent,
     ProcessDefinitionsOverviewComponent,
     SendCamundaMessageComponent,
-    DeployProcessDefinitionComponent
+    DeployProcessDefinitionComponent,
+    ProcessInstanceHistoryComponent,
+    ProcessInstanceStatePipe
   ],
   imports: [
     BrowserModule.withServerTransition({ appId: 'ng-cli-universal' }),
@@ -37,7 +42,10 @@ const routes: Routes = [
       preloadingStrategy: PreloadAllModules
     })
   ],
-  providers: [ProgressBarService],
+  providers: [
+    ProgressBarService,
+    ProcessInstanceStatePipe
+  ],
   bootstrap: [AppComponent],
   exports: [RouterModule]
 })

@@ -163,9 +163,13 @@ export class ProcessDefinitionsOverviewComponent implements OnInit {
   public deleteSelectedProcess() {
     if (this.selectedProcessDefinition) {
       this.camundaService.deleteProcessDefinition(this.selectedProcessDefinition.id).subscribe(
-        (result) => {
+        (result: string) => {
+          notify("Selected process definition was deleted.", "success", 600);
           this.loadProcessDefinitions();
-        });
+        },
+        error => {
+          console.log(error);
+        },);
 
     }
   }

@@ -6,6 +6,7 @@ import { ProcessDefinition } from '@models/process-definition.model';
 import { ProcessDefinitionMessage } from '@models/pd-message.model';
 import { ProcessDefinitionBpmn } from '@models/pd-bpmn';
 import { ProcessDefinitionDeployment } from '@models/pd-deployment';
+import { HistoryProcessInstance } from '../../models/history-process-instance.model';
 
 @Injectable()
 export class CamundaService extends ServiceBase {
@@ -15,6 +16,10 @@ export class CamundaService extends ServiceBase {
 
   getAllProcessDefinitions(): Observable<Array<ProcessDefinition>> {
     return this.fetchData<Array<ProcessDefinition>>('api/processdefinition');
+  }
+
+  getProcessInstancesHistory(): Observable<Array<HistoryProcessInstance>> {
+    return this.fetchData<Array<HistoryProcessInstance>>('api/history');
   }
 
   getProcessDefinitionById(id: string): Observable<ProcessDefinition> {
@@ -33,7 +38,7 @@ export class CamundaService extends ServiceBase {
     return this.put('api/processdefinition', processDefinition);
   }
 
-  deleteProcessDefinition(processDefinitionId: string) {
+  deleteProcessDefinition(processDefinitionId: string): Observable<string> {
     return this.delete(`api/processdefinition/${processDefinitionId}`);
   }
 

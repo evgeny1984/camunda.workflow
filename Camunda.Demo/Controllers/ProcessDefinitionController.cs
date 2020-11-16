@@ -119,7 +119,7 @@ namespace Camunda.Demo.Controllers
             {
                 return BadRequest(ModelState);
             }
-            await _CamundaClient.ProcessDefinitions[id].Delete(true, true, true);
+            await _CamundaClient.ProcessDefinitions[id].Delete(false, true, true);
 
             return Ok($"Process definition with ID: {id} was deleted successfuly.");
         }
