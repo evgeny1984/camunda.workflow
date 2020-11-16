@@ -3,7 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.30611.23
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Camunda.Demo", "Camunda.Demo\Camunda.Demo.csproj", "{0EFB97E3-DC34-44E1-B41D-744227ECF6CB}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Camunda.Demo", "Camunda.Demo\Camunda.Demo.csproj", "{0EFB97E3-DC34-44E1-B41D-744227ECF6CB}"
+EndProject
+Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "docker-compose.dcproj", "{24AB3E3C-6163-41B3-B822-6525C2113BFA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +17,10 @@ Global
 		{0EFB97E3-DC34-44E1-B41D-744227ECF6CB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0EFB97E3-DC34-44E1-B41D-744227ECF6CB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0EFB97E3-DC34-44E1-B41D-744227ECF6CB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{24AB3E3C-6163-41B3-B822-6525C2113BFA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{24AB3E3C-6163-41B3-B822-6525C2113BFA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{24AB3E3C-6163-41B3-B822-6525C2113BFA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{24AB3E3C-6163-41B3-B822-6525C2113BFA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

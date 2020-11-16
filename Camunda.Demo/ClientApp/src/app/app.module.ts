@@ -10,6 +10,7 @@ import { ProcessDefinitionsOverviewComponent } from './components/process-defini
 import { SendCamundaMessageComponent } from './components/dialogs/send-camunda-message/send-camunda-message.component';
 import { ProgressBarService } from './shared/services/progressbar.service';
 import { SharedModule } from './shared/modules/shared.module';
+import { DeployProcessDefinitionComponent } from './components/dialogs/deploy-process-definition/deploy-process-definition.component';
 
 const routes: Routes = [
   { path: '', component: ProcessDefinitionsOverviewComponent, pathMatch: 'full' },
@@ -22,7 +23,8 @@ const routes: Routes = [
     NavMenuComponent,
     CamundaModellerComponent,
     ProcessDefinitionsOverviewComponent,
-    SendCamundaMessageComponent
+    SendCamundaMessageComponent,
+    DeployProcessDefinitionComponent
   ],
   imports: [
     BrowserModule.withServerTransition({ appId: 'ng-cli-universal' }),

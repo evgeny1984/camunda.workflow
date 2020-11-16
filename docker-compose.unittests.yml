@@ -1,0 +1,9 @@
+version: '3.8'
+services:
+  unittests:
+    image: mcr.microsoft.com/dotnet/core/sdk:2.2
+    volumes:
+      - ".:/code"
+    command:
+      - /bin/sh
+      - /code/unit_tests.sh
