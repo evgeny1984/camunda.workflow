@@ -16,7 +16,7 @@
   <dxi-column dataField="processDefinitionName" caption="Name"></dxi-column>
   <dxi-column dataField="processDefinitionKey" caption="Key"></dxi-column>
   <dxi-column dataField="startTime" caption="Start time" alignment="center" [width]="200" cellTemplate="dateCellTemplate"></dxi-column>
-  <dxi-column dataField="endTime" caption="End time" alignment="center" [width]="200" cellTemplate="dateCellTemplate"></dxi-column>
+  <dxi-column dataField="endTime" caption="End time" alignment="center" [width]="200" [customizeText]="customizeEndDateText"></dxi-column>
   <dxi-column dataField="state" caption="State" cellTemplate="stateCellTemplate"></dxi-column>
 
   <div *dxTemplate="let data of 'stateCellTemplate'">

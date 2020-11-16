@@ -4,6 +4,7 @@ import { HistoryProcessInstance } from '@models/history-process-instance.model';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { CamundaService } from '@shared/services/camunda.service';
 import { ProgressBarService } from '@shared/services/progressbar.service';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-process-instance-history',
@@ -58,6 +59,12 @@ export class ProcessInstanceHistoryComponent implements OnInit {
         this.progressbarService.hide();
       }
     );
+  }
+
+  customizeEndDateText(cellInfo) {
+    let text = cellInfo.value == '0001-01-01T00:00:00' ? 'N/A' : new DatePipe('en-US').transform(cellInfo.value, 'short');;
+
+    return text;
   }
 
 }
