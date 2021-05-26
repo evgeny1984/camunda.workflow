@@ -22,7 +22,7 @@ export class ProcessDefinitionsOverviewComponent implements OnInit {
   public messageEnabled: boolean = false;
   public btnExportInstance: dxButton;
   @ViewChild('processDefinitionsGrid', { static: true }) dataGrid: DxDataGridComponent;
-  @ViewChild(SendCamundaMessageComponent, { static: false }) private sendCamundaMessageDialog: SendCamundaMessageComponent;
+  @ViewChild(SendCamundaMessageComponent) private sendCamundaMessageDialog: SendCamundaMessageComponent;
   @ViewChild('fileInput', { static: true }) fileInput: ElementRef;
 
   constructor(

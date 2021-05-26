@@ -38,9 +38,10 @@ const routes: Routes = [
     SharedModule,
     RouterModule.forRoot(routes,
     {
-      enableTracing: true,
-      preloadingStrategy: PreloadAllModules
-    })
+    enableTracing: true,
+    preloadingStrategy: PreloadAllModules,
+    relativeLinkResolution: 'legacy'
+})
   ],
   providers: [
     ProgressBarService,
