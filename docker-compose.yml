@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   camunda.demo:
-    image: pointout/development:camundademo
+    image: evolynsky/saga:camundademo
     build:
       context: .
       dockerfile: Camunda.Demo/Dockerfile

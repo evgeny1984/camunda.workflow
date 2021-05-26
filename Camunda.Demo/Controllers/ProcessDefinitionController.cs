@@ -25,7 +25,7 @@ namespace Camunda.Demo.Controllers
         {
             _baseHttpClient = baseHttpClient;
             _logger = logger;
-            _StandardURLParameters = "https://www.camunda.pointoutng.net/engine-rest/";
+            _StandardURLParameters = "http://localhost:8080/engine-rest/";
             _CamundaClient = CamundaClient.Create(_StandardURLParameters);
         }
 
