@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
-import { ProgressBarService } from '@shared/services/progressbar.service';
+import { ProgressBarService } from '@services/progressbar.service';
 import { Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 

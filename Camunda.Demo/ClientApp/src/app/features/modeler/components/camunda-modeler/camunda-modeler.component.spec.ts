@@ -1,21 +1,21 @@
 /// <reference path="../../../../node_modules/@types/jasmine/index.d.ts" />
 import { TestBed, ComponentFixture, ComponentFixtureAutoDetect, waitForAsync } from '@angular/core/testing';
 import { BrowserModule, By } from "@angular/platform-browser";
-import { CamundaModellerComponent } from './camunda-modeller.component';
+import { CamundaModelerComponent } from './camunda-modeler.component';
 
-let component: CamundaModellerComponent;
-let fixture: ComponentFixture<CamundaModellerComponent>;
+let component: CamundaModelerComponent;
+let fixture: ComponentFixture<CamundaModelerComponent>;
 
 describe('CamundaModeller component', () => {
     beforeEach(waitForAsync(() => {
         TestBed.configureTestingModule({
-            declarations: [ CamundaModellerComponent ],
+            declarations: [ CamundaModelerComponent ],
             imports: [ BrowserModule ],
             providers: [
                 { provide: ComponentFixtureAutoDetect, useValue: true }
             ]
         });
-        fixture = TestBed.createComponent(CamundaModellerComponent);
+        fixture = TestBed.createComponent(CamundaModelerComponent);
         component = fixture.componentInstance;
     }));
 

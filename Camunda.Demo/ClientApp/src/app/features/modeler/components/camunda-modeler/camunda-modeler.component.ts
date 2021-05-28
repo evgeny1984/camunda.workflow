@@ -1,29 +1,24 @@
+import { Location } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { AfterContentInit, Component, ElementRef, EventEmitter, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { CamundaPropertiesProvider, ElementTemplates, InjectionNames, MinimapModule, Modeler, OriginalPaletteProvider, OriginalPropertiesProvider, PropertiesPanelModule } from "@bol/bpmn-js/bpmn-js";
+import { AfterContentInit, Component, ElementRef, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { CamundaPropertiesProvider, ElementTemplates, InjectionNames, Modeler, OriginalPaletteProvider, PropertiesPanelModule } from "@bol/bpmn-js/bpmn-js";
+import { ProcessDefinitionDeployment } from '@models/pd-deployment';
+import { CamundaService } from '@services/camunda.service';
+import { ProgressBarService } from '@services/progressbar.service';
 import * as BpmnJS from 'bpmn-js/dist/bpmn-modeler.production.min.js';
-import CamundaModdleExtension from 'camunda-bpmn-moddle/lib';
 import * as CamundaModdleDescriptor from "camunda-bpmn-moddle/resources/camunda.json";
+import notify from 'devextreme/ui/notify';
 import { throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { importDiagram } from './rx';
-import { CamundaService } from '@shared/services/camunda.service';
-import { ProgressBarService } from '@shared/services/progressbar.service';
-import { async } from 'rxjs/internal/scheduler/async';
-import { Location } from '@angular/common';
-import { ProcessDefinitionDeployment } from '../../models/pd-deployment';
-import { CustomPropsProvider } from '../../bol/props-provider/CustomPropsProvider';
-import { CustomPaletteProvider } from '../../bol/props-provider/CustomPaletteProvider';
-import notify from 'devextreme/ui/notify';
 
 @Component({
-  selector: 'app-camunda-modeller',
-  templateUrl: './camunda-modeller.component.html',
-  styleUrls: ['./camunda-modeller.component.scss']
+  selector: 'app-camunda-modeler',
+  templateUrl: './camunda-modeler.component.html',
+  styleUrls: ['./camunda-modeler.component.scss']
 })
 
-export class CamundaModellerComponent implements AfterContentInit, OnDestroy, OnInit {
+export class CamundaModelerComponent implements AfterContentInit, OnDestroy, OnInit {
   title = 'Angular/BPMN';
   // instantiate BpmnJS with component
   private modeler: BpmnJS;

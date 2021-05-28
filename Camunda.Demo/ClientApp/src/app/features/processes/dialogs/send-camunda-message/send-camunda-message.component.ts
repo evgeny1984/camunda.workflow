@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { DialogResult } from '@bol/dialog-result.enum';
 import { ProcessDefinition } from '@models/process-definition.model';
 import { ProcessDefinitionMessage } from '@models/pd-message.model';
-import { VariableData } from '../../../models/variable-data.model';
+import { VariableData } from '@models/variable-data.model';
 
 @Component({
   selector: 'app-send-camunda-message',

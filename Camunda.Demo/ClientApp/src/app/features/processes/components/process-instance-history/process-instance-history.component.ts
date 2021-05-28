@@ -2,8 +2,8 @@ import { ChangeDetectorRef, Component, HostListener, OnInit, ViewChild } from '@
 import { Router } from '@angular/router';
 import { HistoryProcessInstance } from '@models/history-process-instance.model';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { CamundaService } from '@shared/services/camunda.service';
-import { ProgressBarService } from '@shared/services/progressbar.service';
+import { CamundaService } from '@services/camunda.service';
+import { ProgressBarService } from '@services/progressbar.service';
 import { DatePipe } from '@angular/common';
 
 @Component({

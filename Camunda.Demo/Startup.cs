@@ -27,6 +27,13 @@ namespace Camunda.Demo
             services.AddControllersWithViews();
             services.AddHttpClient<IHttpClientService, BaseHttpClient>();
 
+            // Configure strongly typed settings objects
+            var appSettingsSection = Configuration.GetSection(nameof(AppSettings));
+            services.Configure<AppSettings>(appSettingsSection);
+
+            // Configure jwt authentication
+            var appSettings = new AppSettings();
+            appSettingsSection.Bind(appSettings);
 
             services.AddMvc(option => option.EnableEndpointRouting = false).AddNewtonsoftJson(options =>
             {

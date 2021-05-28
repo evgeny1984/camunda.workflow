@@ -19,9 +19,12 @@
     "paths": {
       "@app/*": [ "app/*" ],
       "@bol/*": [ "app/bol/*" ],
-      "@shared/*": [ "app/shared/*" ],
-      "@services/*": [ "app/shared/services/*" ],
-      "@models/*": [ "app/models/*" ]
+      "@components/*": [ "app/components/*" ],
+      "@features/*": [ "app/features/*" ],
+      "@models/*": [ "app/models/*" ],
+      "@modules/*": [ "app/modules/*" ],
+      "@pipes/*": [ "app/pipes/*" ],
+      "@services/*": [ "app/services/*" ]
     },
     "resolveJsonModule": true
   }

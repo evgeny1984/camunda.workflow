@@ -1,12 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { ServiceBase } from '@shared/services/base.service';
+import { ServiceBase } from '@services/base.service';
 import { Observable } from 'rxjs/internal/Observable';
 import { ProcessDefinition } from '@models/process-definition.model';
 import { ProcessDefinitionMessage } from '@models/pd-message.model';
 import { ProcessDefinitionBpmn } from '@models/pd-bpmn';
 import { ProcessDefinitionDeployment } from '@models/pd-deployment';
-import { HistoryProcessInstance } from '../../models/history-process-instance.model';
+import { HistoryProcessInstance } from '@models/history-process-instance.model';
 
 @Injectable()
 export class CamundaService extends ServiceBase {

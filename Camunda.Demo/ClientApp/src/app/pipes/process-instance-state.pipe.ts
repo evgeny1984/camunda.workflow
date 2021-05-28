@@ -1,5 +1,5 @@
 import { Injectable, Pipe, PipeTransform } from '@angular/core';
-import { ProcessInstanceState } from '../models/process-instance-state.model';
+import { ProcessInstanceState } from '@models/process-instance-state.model';
 
 @Pipe(
   {

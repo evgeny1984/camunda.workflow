@@ -7,6 +7,7 @@ using Camunda.Demo.Dto;
 using Camunda.Demo.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,11 +24,11 @@ namespace Camunda.Demo.Controllers
         private IHttpClientService _baseHttpClient;
         private readonly CamundaClient _CamundaClient;
 
-        public MessageController(IHttpClientService baseHttpClient, ILogger<ProcessDefinitionController> logger)
+        public MessageController(IHttpClientService baseHttpClient, IOptionsSnapshot<AppSettings> appSettings, ILogger<ProcessDefinitionController> logger)
         {
             _baseHttpClient = baseHttpClient;
             _logger = logger;
-            _StandardURLParameters = "http://localhost:8080/engine-rest/";
+            _StandardURLParameters = appSettings.Value.CamundaEngineUrl;
             _CamundaClient = CamundaClient.Create(_StandardURLParameters);
         }
 

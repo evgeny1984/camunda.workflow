@@ -3,12 +3,14 @@ import { NavigationExtras, Router } from '@angular/router';
 import { DialogResult } from '@bol/dialog-result.enum';
 import { ProcessDefinitionMessage } from '@models/pd-message.model';
 import { ProcessDefinition } from '@models/process-definition.model';
-import { CamundaService } from '@shared/services/camunda.service';
-import { ProgressBarService } from '@shared/services/progressbar.service';
+import { CamundaService } from '@services/camunda.service';
+import { ProgressBarService } from '@services/progressbar.service';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import dxButton from 'devextreme/ui/button';
 import notify from 'devextreme/ui/notify';
-import { SendCamundaMessageComponent } from '../dialogs/send-camunda-message/send-camunda-message.component';
+import { ProcessDefinitionBpmn } from '@models/pd-bpmn';
+import { saveAs } from 'file-saver';
+import { SendCamundaMessageComponent } from '@features/processes/dialogs/send-camunda-message/send-camunda-message.component';
 
 @Component({
   selector: 'app-process-definitions-overview',
@@ -20,7 +22,9 @@ export class ProcessDefinitionsOverviewComponent implements OnInit {
   public selectedProcessDefinition: ProcessDefinition;
   public gridHeight: number = 560;
   public messageEnabled: boolean = false;
+  public downloadEnabled: boolean = false;
   public btnExportInstance: dxButton;
+  public btnDownloadInstance: dxButton;
   @ViewChild('processDefinitionsGrid', { static: true }) dataGrid: DxDataGridComponent;
   @ViewChild(SendCamundaMessageComponent) private sendCamundaMessageDialog: SendCamundaMessageComponent;
   @ViewChild('fileInput', { static: true }) fileInput: ElementRef;
@@ -123,6 +127,20 @@ export class ProcessDefinitionsOverviewComponent implements OnInit {
     toolbarItems.push({
       widget: "dxButton",
       options: {
+        icon: "download",
+        disabled: !this.downloadEnabled,
+        onClick: this.downloadSelectedProcess.bind(this),
+        hint: 'Download process',
+        onInitialized: (args: any) => {
+          this.btnDownloadInstance = args.component;
+        },
+      },
+      location: "after"
+    });
+
+    toolbarItems.push({
+      widget: "dxButton",
+      options: {
         icon: "trash",
         onClick: this.deleteSelectedProcess.bind(this),
         hint: 'Delete process'
@@ -169,7 +187,7 @@ export class ProcessDefinitionsOverviewComponent implements OnInit {
         },
         error => {
           console.log(error);
-        },);
+        });
 
     }
   }
@@ -186,8 +204,14 @@ export class ProcessDefinitionsOverviewComponent implements OnInit {
     if (event) {
       this.selectedProcessDefinition = event.data;
       this.messageEnabled = true;
+      this.downloadEnabled = true;
       if (this.btnExportInstance) {
         this.btnExportInstance.option({
+          disabled: false
+        });
+      }
+      if (this.btnDownloadInstance) {
+        this.btnDownloadInstance.option({
           disabled: false
         });
       }
@@ -206,6 +230,20 @@ export class ProcessDefinitionsOverviewComponent implements OnInit {
         this.router.navigate(['/modeler'], navigationExtras);
       }
 
+    }
+  }
+
+  public async downloadSelectedProcess() {
+    let result: ProcessDefinitionBpmn = null;
+
+    if (this.selectedProcessDefinition) {
+      // Send the id to the component get the diagram
+      result = await this.camundaService.getProcessDefinitionDiagram(this.selectedProcessDefinition.id).toPromise();
+
+      if (result) {
+        const fileName = `${this.selectedProcessDefinition.key}.bpmn`;
+        saveAs(new Blob([result.bpmn20Xml], { type: 'application/xml' }), fileName);
+      }
     }
   }
 
