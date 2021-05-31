@@ -8,14 +8,12 @@ import { AppComponent } from './components/app/app.component';
 import { NavMenuComponent } from './components/nav-menu/nav-menu.component';
 import { ProgressBarComponent } from './components/progressbar/progressbar.component';
 import { DevExtremeModule } from './modules/devextreme.module';
-import { ProcessInstanceStatePipe } from './pipes/process-instance-state.pipe';
 import { ProgressBarService } from './services/progressbar.service';
 
 @NgModule({
   declarations: [
     AppComponent,
     NavMenuComponent,
-    ProcessInstanceStatePipe,
     ProgressBarComponent
   ],
   imports: [

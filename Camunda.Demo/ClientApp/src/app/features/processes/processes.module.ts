@@ -10,7 +10,7 @@ import { ProcessInstanceHistoryComponent } from './components/process-instance-h
 import { DeployProcessDefinitionComponent } from './dialogs/deploy-process-definition/deploy-process-definition.component';
 import { SendCamundaMessageComponent } from './dialogs/send-camunda-message/send-camunda-message.component';
 import { ProcessesRoutingModule } from './processes-routing.module';
-import { ProcessInstanceStatePipe } from '@pipes/process-instance-state.pipe';
+import { ProcessInstanceStatePipe } from '@app/features/processes/pipes/process-instance-state.pipe';
 
 @NgModule({
   imports: [
@@ -32,7 +32,8 @@ import { ProcessInstanceStatePipe } from '@pipes/process-instance-state.pipe';
     ProcessDefinitionsOverviewComponent,
     SendCamundaMessageComponent,
     ProcessInstanceHistoryComponent,
-    DeployProcessDefinitionComponent
+    DeployProcessDefinitionComponent,
+    ProcessInstanceStatePipe
   ]
 })
 export class ProcessesModule {
